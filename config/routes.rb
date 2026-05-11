@@ -1,20 +1,8 @@
 Rails.application.routes.draw do
-  # トップページ
-  get 'homes/top' => 'homes#top'
+  # 1. アプリのトップ画面をルートパス（/）に設定
+  root to: 'homes#top'
 
-  # Booksコントローラの各ページ
-  get 'books/new'    => 'books#new'
-  get 'books'        => 'books#index'
-  
-  # 【修正】名前(as: 'book')を付けました
-  get 'books/:id'    => 'books#show', as: 'book'
-  
-  # 【修正】URLに :id を追加しました
-  get 'books/:id/edit' => 'books#edit', as: 'edit_book'
-  
-  # データを保存するためのルート
-  post 'books'       => 'books#create'
-
-  # Rails 8の設定
-  get "up" => "rails/health#show", as: :rails_health_check
+  # 2. resourcesメソッドだけで全てのルート（index, show, edit等）を自動生成
+  # これだけで book_path や edit_book_path が使えるようになります
+  resources :books
 end
