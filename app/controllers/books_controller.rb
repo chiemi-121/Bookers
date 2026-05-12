@@ -1,23 +1,43 @@
 class BooksController < ApplicationController
 
   def index
-    # IDの若い順に並べる要件に対応
     @books = Book.all.order(id: :asc)
-    # 新規投稿用の空のインスタンス
     @book = Book.new
   end
 
   def create
     @book = Book.new(book_params)
     if @book.save
-    # 成功した時：詳細画面へ飛ばす
-    flash[:notice] = "Book was successfully created."
-    redirect_to book_path(@book.id)
+      flash[:notice] = "Book was successfully created."
+      redirect_to book_path(@book.id)
     else
-    # 失敗した時：エラーメッセージを保持したまま「一覧画面」の見た目を出す
-    @books = Book.all.order(id: :asc) # これがないと一覧部分が空になる
-    render :index, status: :unprocessable_entity
+      @books = Book.all.order(id: :asc)
+      render :index, status: :unprocessable_entity
     end
+  end
+
+  def show
+    @book = Book.find(params[:id])
+  end
+
+  def edit
+    @book = Book.find(params[:id])
+  end
+
+  def update
+    @book = Book.find(params[:id])
+    if @book.update(book_params) # save ではなく update(book_params) を使います
+      flash[:notice] = "Book was successfully updated."
+      redirect_to book_path(@book.id)
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
+  def destroy
+    book = Book.find(params[:id]) # 削除したい本を見つける
+    book.destroy                   # 削除する
+    redirect_to books_path, status: :see_other         # 一覧画面へ戻る
   end
 
   private
@@ -26,4 +46,4 @@ class BooksController < ApplicationController
     params.require(:book).permit(:title, :body)
   end
 
-end 
+end
